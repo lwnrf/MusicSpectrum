@@ -341,7 +341,7 @@ public final class AudioEngine {
         return output;
     }
 
-    /** 后处理：低频衰减 → 幂函数压缩 → 噪声门限，解决低频柱子齐平问题。 */
+    /** 后处理：低频衰减 → 底噪扣除 → 动态映射，避免弱信号形成固定高底柱。 */
     private static float postProcess(float raw, int band) {
         // 1. 低频额外增益衰减，压制天然过高能量
         float ratio = band / (float) SPECTRUM_BINS;
@@ -354,15 +354,16 @@ public final class AudioEngine {
         } else if (ratio < 0.35f) {
             raw *= 0.75f;  // 20%-35%：110Hz~200Hz
         }
-        // 2. 幂函数压缩：压缩大信号、放大小波动，拉开高度差
-        raw = (float) Math.pow(clamp(raw), 0.45);
-        // 3. 对比度增强：让相邻柱子差异更明显
-        raw = raw * raw * (3f - 2f * raw);  // smoothstep 曲线，增强对比
-        // 4. 噪声门限：低于阈值直接置 0，消除底噪
-        if (raw < 0.07f) {
-            raw = 0f;
+        // 2. 先扣除底噪并重新占满动态范围，避免幂运算把微弱信号抬得过高
+        raw = clamp(raw);
+        if (raw <= 0.12f) {
+            return 0f;
         }
-        return clamp(raw);
+        raw = (raw - 0.12f) / 0.88f;
+        // 3. 适度提升有效弱信号，同时保留从底部向上的起伏空间
+        raw = (float) Math.pow(raw, 0.65f);
+        raw = raw * raw * (3f - 2f * raw);
+        return raw < 0.04f ? 0f : clamp(raw);
     }
 
     /** 设置播放列表；current 为起始曲目，autoPlay 为 true 时立即播放。 */

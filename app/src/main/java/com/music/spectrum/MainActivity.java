@@ -793,15 +793,22 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
             return;
         }
         if (!tracks.isEmpty()) {
-            audioEngine.setPlaylist(tracks, preferences.getInt(KEY_INDEX, 0), false);
+            int savedIndex = preferences.getInt(KEY_INDEX, 0);
+            audioEngine.setPlaylist(tracks, savedIndex, false);
+            lastPersistedIndex = audioEngine.getCurrentIndex();
             lastPlaylistSignature = "";
             rebuildPlaylist();
         }
     }
 
     private void persistPlaylist() {
+        List<AudioEngine.Track> tracks = audioEngine.getPlaylist();
+        // 没有清空列表功能，空状态通常来自生命周期切换，不能覆盖已保存的数据。
+        if (tracks.isEmpty()) {
+            return;
+        }
         JSONArray array = new JSONArray();
-        for (AudioEngine.Track track : audioEngine.getPlaylist()) {
+        for (AudioEngine.Track track : tracks) {
             JSONObject item = new JSONObject();
             try {
                 item.put("u", track.uri.toString());
@@ -811,10 +818,11 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
             }
             array.put(item);
         }
+        // 退出时可能很快结束进程，同步提交确保列表已经写入磁盘。
         preferences.edit()
                 .putString(KEY_PLAYLIST, array.toString())
                 .putInt(KEY_INDEX, Math.max(0, audioEngine.getCurrentIndex()))
-                .apply();
+                .commit();
         lastPersistedIndex = audioEngine.getCurrentIndex();
     }
 
