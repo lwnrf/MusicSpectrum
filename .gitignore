@@ -1,0 +1,25 @@
+# Android
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.iml
+.gradle/
+build/
+local.properties
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+*.keystore
+!debug.keystore
+
+# 临时文件
+*.log
+*.tmp
+*.bak
+
+# 截图（保留 screenshots/ 目录）
+screenshot_*.png

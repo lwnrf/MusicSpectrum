@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">音谱</string>
+    <string name="sensitivity_value">灵敏度  %1$d%%</string>
+    <string name="bars_value">柱条数量  %1$d</string>
+    <string name="smoothing_value">动画平滑度  %1$d%%</string>
+    <string name="panel_hint">轻触空白处隐藏</string>
+    <string name="playlist_title">播放列表 · %1$d 首</string>
+    <string name="playlist_item">%1$s%2$d. %3$s</string>
+    <string name="playlist_empty">还没有音乐，点上方「文件」选择单曲，或用「文件夹」导入整个文件夹</string>
+    <string name="playlist_more">还有 %1$d 首未显示</string>
+    <string name="style_title">频谱样式 · %1$d 种</string>
+    <string name="mode_label">播放模式：%1$s</string>
+    <string name="mode_single">单曲循环</string>
+    <string name="mode_loop">列表循环</string>
+    <string name="mode_shuffle">随机播放</string>
+    <string name="scanning">正在扫描文件夹，请稍候…</string>
+    <string name="scan_empty">该文件夹中没有找到音频文件</string>
+    <string name="scan_found">已添加 %1$d 首音乐</string>
+</resources>
